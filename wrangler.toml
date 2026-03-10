@@ -1,0 +1,24 @@
+name = "shrutigames"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+account_id = "fd51ebe41beb0223a15bdf74a8169a74"
+
+[[durable_objects.bindings]]
+name = "TICTACTOE_ROOM"
+class_name = "TicTacToeRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TicTacToeRoom"]
+
+[[kv_namespaces]]
+binding = "GAMES_KV"
+id = "b84fa908c31347b090a29038d5addc4e"
+
+[[d1_databases]]
+binding = "GAMES_DB"
+database_name = "demo-d1"
+database_id = "d96379e3-80a3-4d1e-87ee-d89be1f4a96a"
+
+[vars]
+TURNSTILE_SECRET = "0x4AAAAAACm-yd1QLoqNlK9oHYxIvMPHgqc"

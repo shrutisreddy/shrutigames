@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ShrutiGames — Play &amp; Compete</title>
+  <meta name="robots" content="index,follow">
+  <!-- Disable Cloudflare Rocket Loader so onclick handlers are not wrapped -->
+  <meta http-equiv="x-rocket-loader" content="off">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer data-cfasync="false"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface2: #24242f;
+      --border: #2e2e3e;
+      --text: #f0f0f5;
+      --muted: #8888aa;
+      --accent: #f97316;
+      --accent2: #7c3aed;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --radius: 12px;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 1.25rem;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
+    .logo span { color: var(--accent); }
+    .user-area { display: flex; align-items: center; gap: 0.6rem; }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--accent2); display: flex; align-items: center;
+      justify-content: center; font-size: 0.72rem; font-weight: 700; color: #fff;
+    }
+    .username-display { font-size: 0.82rem; font-weight: 600; }
+    .guest-badge {
+      font-size: 0.68rem; padding: 0.12rem 0.45rem;
+      border-radius: 999px; background: var(--surface2);
+      color: var(--muted); border: 1px solid var(--border);
+    }
+    #btn-auth {
+      background: var(--accent); color: #fff; border: none;
+      padding: 0.45rem 1rem; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    #btn-auth:hover { opacity: 0.85; }
+    #btn-logout {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); padding: 0.38rem 0.7rem;
+      border-radius: 8px; font-size: 0.72rem; cursor: pointer;
+    }
+    #btn-logout:hover { color: var(--text); }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1; min-width: 80px; padding: 0.75rem 0.5rem;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      border-bottom: 3px solid transparent; transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-btn:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+    /* ── Panels ── */
+    .panel { display: none; }
+    .panel.active { display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1rem 3rem; }
+
+    /* ── Back to Home breadcrumb ── */
+    .back-home {
+      align-self: flex-start; display: flex; align-items: center; gap: 0.35rem;
+      background: none; border: none; color: var(--muted); font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; padding: 0 0 0.75rem 0;
+      transition: color 0.15s;
+    }
+    .back-home:hover { color: var(--accent); }
+    .back-home svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* ── Home panel ── */
+    .home-hero {
+      text-align: center; max-width: 480px; padding: 2rem 1rem 1.5rem;
+    }
+    .home-hero .emoji { font-size: 3rem; margin-bottom: 0.75rem; }
+    .home-hero h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 800; margin-bottom: 0.5rem; }
+    .home-hero h1 span { color: var(--accent); }
+    .home-hero p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+    .game-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.85rem; width: 100%; max-width: 720px; margin-top: 2rem;
+    }
+    .game-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem 1.25rem;
+      cursor: pointer; transition: all 0.15s; text-align: center;
+    }
+    .game-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(249,115,22,0.12); }
+    .game-card .gc-emoji { font-size: 2.5rem; margin-bottom: 0.6rem; }
+    .game-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .game-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    .home-cta { margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.75rem;
+      width: min(400px, 94vw); position: relative;
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 0.2rem; }
+    .modal .sub { color: var(--muted); font-size: 0.8rem; margin-bottom: 1.25rem; }
+    .modal-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .modal-tab {
+      flex: 1; padding: 0.48rem; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .modal-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label {
+      display: block; font-size: 0.72rem; color: var(--muted);
+      margin-bottom: 0.3rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .form-group input {
+      width: 100%; padding: 0.6rem 0.8rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.88rem;
+      outline: none; transition: border-color 0.15s;
+    }
+    .form-group input:focus { border-color: var(--accent); }
+    .form-error { font-size: 0.75rem; color: var(--red); margin-top: 0.3rem; display: none; }
+    .btn-primary {
+      width: 100%; padding: 0.7rem; background: var(--accent);
+      border: none; border-radius: 8px; color: #fff;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; margin-top: 0.4rem;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .divider {
+      text-align: center; color: var(--muted); font-size: 0.75rem;
+      margin: 0.9rem 0; position: relative;
+    }
+    .divider::before, .divider::after {
+      content: ''; position: absolute; top: 50%;
+      width: 43%; height: 1px; background: var(--border);
+    }
+    .divider::before { left: 0; } .divider::after { right: 0; }
+    .btn-guest {
+      width: 100%; padding: 0.62rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--muted); font-size: 0.82rem; cursor: pointer;
+    }
+    .btn-guest:hover { color: var(--text); border-color: var(--muted); }
+    .modal-close {
+      position: absolute; top: 0.9rem; right: 1rem;
+      background: none; border: none; color: var(--muted);
+      font-size: 1.1rem; cursor: pointer;
+    }
+    .turnstile-wrap { margin: 0.85rem 0; display: flex; justify-content: center; }
+
+    /* ── Shared game styles ── */
+    .game-wrap { width: 100%; max-width: 500px; }
+    .game-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;
+    }
+    .game-title { font-size: 1.2rem; font-weight: 700; }
+    .score-row { display: flex; gap: 0.5rem; }
+    .score-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.35rem 0.75rem; text-align: center; min-width: 58px;
+    }
+    .score-box .slabel { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .score-box .sval { font-size: 1rem; font-weight: 700; color: var(--accent); }
+    .game-btn {
+      padding: 0.5rem 1.1rem; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      background: var(--surface2); color: var(--text); transition: all 0.15s;
+    }
+    .game-btn:hover { background: var(--surface); }
+    .game-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .game-btn.primary:hover { opacity: 0.85; }
+
+    /* ── Leaderboard ── */
+    .leaderboard { margin-top: 1.75rem; width: 100%; max-width: 500px; }
+    .lb-title {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .lb-row {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.5rem 0.65rem; border-radius: 8px; font-size: 0.8rem;
+    }
+    .lb-row:nth-child(odd) { background: var(--surface); }
+    .lb-rank { width: 1.4rem; text-align: right; color: var(--muted); font-weight: 700; font-size: 0.72rem; }
+    .lb-rank.gold { color: #f59e0b; }
+    .lb-rank.silver { color: #94a3b8; }
+    .lb-rank.bronze { color: #b45309; }
+    .lb-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-val { color: var(--accent); font-weight: 700; }
+    .lb-sub { color: var(--muted); font-size: 0.7rem; }
+    .lb-empty { color: var(--muted); font-size: 0.8rem; padding: 0.4rem 0; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.55rem 1.1rem;
+      font-size: 0.82rem; z-index: 300;
+      transition: opacity 0.25s; pointer-events: none; opacity: 0; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+    #toast.success { border-color: var(--green); color: var(--green); }
+    #toast.error { border-color: var(--red); color: var(--red); }
+
+    /* ── Snake ── */
+    .canvas-wrap { position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
+    #snake-canvas {
+      border-radius: var(--radius); border: 2px solid var(--border);
+      display: block; touch-action: none; background: var(--surface);
+      width: 100%; aspect-ratio: 1;
+    }
+    .game-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: rgba(15,15,19,0.88);
+      border-radius: var(--radius); gap: 0.65rem;
+    }
+    .game-overlay h3 { font-size: 1.3rem; font-weight: 700; }
+    .game-overlay p { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 0 1rem; }
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 56px);
+      gap: 5px; margin: 0.85rem auto 0;
+    }
+    .d-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 1.2rem;
+      cursor: pointer; user-select: none; -webkit-user-select: none;
+      touch-action: manipulation;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .d-btn:active { background: var(--accent); color: #fff; }
+    .d-btn.empty { pointer-events: none; background: transparent; border: none; }
+
+    /* ── Memory ── */
+    .mem-stats { display: flex; gap: 0.6rem; margin-bottom: 0.9rem; }
+    .mem-stat {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.45rem 0.6rem; text-align: center;
+    }
+    .mem-stat .slabel { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .mem-stat .sval { font-size: 1rem; font-weight: 700; color: var(--accent); }
+    .memory-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: clamp(5px, 1.5vw, 10px); width: 100%;
+    }
+    .mem-card {
+      aspect-ratio: 1; border-radius: 10px; cursor: pointer;
+      user-select: none; perspective: 600px;
+    }
+    .mem-card-inner {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d; transition: transform 0.35s;
+    }
+    .mem-card.flipped .mem-card-inner,
+    .mem-card.matched .mem-card-inner { transform: rotateY(180deg); }
+    .mem-front, .mem-back {
+      position: absolute; inset: 0; border-radius: 10px;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mem-back {
+      background: var(--surface); border: 2px solid var(--border);
+      font-size: 1.1rem; color: var(--muted);
+    }
+    .mem-front {
+      background: var(--surface2); border: 2px solid var(--accent2);
+      transform: rotateY(180deg);
+      font-size: clamp(1.3rem, 6vw, 2.2rem);
+    }
+    .mem-card.matched .mem-front { border-color: var(--green); background: #07200f; }
+
+    /* ── Tic-Tac-Toe ── */
+    .ttt-setup {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem;
+    }
+    .ttt-setup h3 { margin-bottom: 0.5rem; font-size: 1rem; }
+    .ttt-setup p { color: var(--muted); font-size: 0.78rem; margin-bottom: 1rem; }
+    .room-row { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .room-row input {
+      flex: 1; padding: 0.58rem 0.8rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.88rem; outline: none;
+    }
+    .room-row input:focus { border-color: var(--accent); }
+    .ttt-players { display: flex; gap: 0.6rem; margin-bottom: 0.85rem; align-items: center; }
+    .ttt-player {
+      flex: 1; text-align: center; padding: 0.55rem 0.5rem;
+      border-radius: 8px; border: 2px solid var(--border);
+    }
+    .ttt-player .sym { font-size: 1.4rem; font-weight: 700; line-height: 1; }
+    .ttt-player .pname { color: var(--muted); font-size: 0.72rem; margin-top: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ttt-player.x .sym { color: var(--accent); }
+    .ttt-player.o .sym { color: var(--blue); }
+    .ttt-player.my-turn { border-color: var(--accent); background: rgba(249,115,22,0.07); }
+    .ttt-vs { color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+    .ttt-status {
+      text-align: center; padding: 0.65rem; font-size: 0.85rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 0.85rem;
+    }
+    .ttt-status .hi { color: var(--accent); font-weight: 700; }
+    .ttt-board {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(5px, 1.5vw, 8px); width: 100%; max-width: 360px; margin: 0 auto;
+    }
+    .ttt-cell {
+      aspect-ratio: 1; border-radius: 10px;
+      background: var(--surface); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(2rem, 11vw, 3.5rem); font-weight: 700;
+      cursor: pointer; transition: background 0.12s; user-select: none;
+    }
+    .ttt-cell:not(.taken):hover { background: var(--surface2); border-color: var(--muted); }
+    .ttt-cell.x { color: var(--accent); }
+    .ttt-cell.o { color: var(--blue); }
+    .ttt-cell.win-cell { background: #1c0f00; border-color: var(--accent); }
+    .ttt-actions { display: flex; gap: 0.5rem; margin-top: 0.85rem; justify-content: center; }
+    .ttt-room-info { text-align: center; margin-top: 0.6rem; font-size: 0.72rem; color: var(--muted); }
+    .ttt-room-info span { color: var(--text); font-weight: 600; }
+    .share-btn {
+      display: block; width: 100%; margin-top: 0.6rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.78rem; font-weight: 600;
+      padding: 0.5rem; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+    }
+    .share-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .share-btn.copied { border-color: var(--green); color: var(--green); }
+
+    @media (max-width: 420px) {
+      .panel.active { padding: 1rem 0.7rem 4rem; }
+      .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo" data-action="goto-home">Shruti<span>Games</span></div>
+  <div class="user-area" id="user-area">
+    <button id="btn-auth" data-action="open-auth">Sign In / Register</button>
+  </div>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="home">🏠 Home</button>
+  <button class="tab-btn"        data-tab="snake">🐍 Snake</button>
+  <button class="tab-btn"        data-tab="memory">🃏 Memory</button>
+  <button class="tab-btn"        data-tab="ttt">⭕ Tic-Tac-Toe</button>
+</div>
+
+<!-- ══════════ HOME PANEL ══════════ -->
+<div id="panel-home" class="panel active">
+  <div class="home-hero">
+    <div class="emoji">🎮</div>
+    <h1>Welcome to <span>ShrutiGames</span></h1>
+    <p>Three fun browser games — play solo or compete with friends.<br>Sign in to save your scores and climb the leaderboard!</p>
+  </div>
+
+  <div class="game-cards">
+    <div class="game-card" data-goto="snake">
+      <div class="gc-emoji">🐍</div>
+      <h3>Snake</h3>
+      <p>Eat the food, grow longer. Don't hit the walls or yourself. How far can you go?</p>
+    </div>
+    <div class="game-card" data-goto="memory">
+      <div class="gc-emoji">🃏</div>
+      <h3>Memory</h3>
+      <p>Flip cards and find all matching pairs. Fewer moves = better score. Beat the leaderboard!</p>
+    </div>
+    <div class="game-card" data-goto="ttt">
+      <div class="gc-emoji">⭕</div>
+      <h3>Tic-Tac-Toe</h3>
+      <p>Real-time multiplayer. Create or join a room, share the code, and challenge a friend!</p>
+    </div>
+  </div>
+
+  <div class="home-cta">
+    <button class="game-btn primary" data-action="open-auth">Sign In / Register</button>
+    <button class="game-btn" data-action="play-guest">Play as Guest</button>
+  </div>
+</div>
+
+<!-- ══════════ SNAKE PANEL ══════════ -->
+<div id="panel-snake" class="panel">
+  <button class="back-home" data-action="goto-home">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12L6 8l4-4"/></svg>
+    Back to Home
+  </button>
+  <div class="game-wrap">
+    <div class="game-header">
+      <div class="game-title">🐍 Snake</div>
+      <div class="score-row">
+        <div class="score-box"><div class="slabel">Score</div><div class="sval" id="snake-score">0</div></div>
+        <div class="score-box"><div class="slabel">Best</div><div class="sval" id="snake-best">0</div></div>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="snake-canvas"></canvas>
+      <div class="game-overlay" id="snake-overlay">
+        <h3 id="snake-ol-title">Snake</h3>
+        <p id="snake-ol-msg">Eat the food, grow longer.<br>Don't hit the walls or yourself!</p>
+        <button class="game-btn primary" data-action="start-snake">Start Game</button>
+      </div>
+    </div>
+    <!-- D-Pad -->
+    <div class="dpad">
+      <div class="d-btn empty"></div>
+      <button class="d-btn" data-dir="UP">▲</button>
+      <div class="d-btn empty"></div>
+      <button class="d-btn" data-dir="LEFT">◀</button>
+      <div class="d-btn empty"></div>
+      <button class="d-btn" data-dir="RIGHT">▶</button>
+      <div class="d-btn empty"></div>
+      <button class="d-btn" data-dir="DOWN">▼</button>
+      <div class="d-btn empty"></div>
+    </div>
+  </div>
+  <div class="leaderboard">
+    <div class="lb-title">🏆 Top Snake Scores</div>
+    <div id="snake-lb"><div class="lb-empty">Loading…</div></div>
+  </div>
+</div>
+
+<!-- ══════════ MEMORY PANEL ══════════ -->
+<div id="panel-memory" class="panel">
+  <button class="back-home" data-action="goto-home">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12L6 8l4-4"/></svg>
+    Back to Home
+  </button>
+  <div class="game-wrap">
+    <div class="game-header">
+      <div class="game-title">🃏 Memory</div>
+      <button class="game-btn primary" data-action="start-memory">New Game</button>
+    </div>
+    <div class="mem-stats">
+      <div class="mem-stat"><div class="slabel">Moves</div><div class="sval" id="mem-moves">0</div></div>
+      <div class="mem-stat"><div class="slabel">Pairs</div><div class="sval" id="mem-pairs">0/8</div></div>
+      <div class="mem-stat"><div class="slabel">Time</div><div class="sval" id="mem-time">0s</div></div>
+    </div>
+    <div class="memory-grid" id="memory-grid"></div>
+  </div>
+  <div class="leaderboard">
+    <div class="lb-title">🏆 Fewest Moves (8 pairs)</div>
+    <div id="memory-lb"><div class="lb-empty">Loading…</div></div>
+  </div>
+</div>
+
+<!-- ══════════ TIC-TAC-TOE PANEL ══════════ -->
+<div id="panel-ttt" class="panel">
+  <button class="back-home" data-action="goto-home">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12L6 8l4-4"/></svg>
+    Back to Home
+  </button>
+  <div class="game-wrap" style="max-width:420px">
+    <div id="ttt-setup" class="ttt-setup">
+      <h3>Multiplayer Tic-Tac-Toe</h3>
+      <p>Create or join a room — share the room name with a friend to play together!</p>
+      <div class="room-row">
+        <input id="ttt-room-input" placeholder="Room name e.g. shruti42" maxlength="30" value="room1">
+        <button class="game-btn primary" data-action="join-ttt">Join</button>
+      </div>
+      <button class="game-btn" style="width:100%;margin-top:0.25rem" data-action="quick-match">Quick Match (random room)</button>
+    </div>
+    <div id="ttt-game" style="display:none;width:100%">
+      <div class="ttt-players">
+        <div class="ttt-player x" id="ttt-px">
+          <div class="sym">✕</div>
+          <div class="pname" id="ttt-name-x">—</div>
+        </div>
+        <div class="ttt-vs">VS</div>
+        <div class="ttt-player o" id="ttt-po">
+          <div class="sym">○</div>
+          <div class="pname" id="ttt-name-o">—</div>
+        </div>
+      </div>
+      <div class="ttt-status" id="ttt-status">Waiting for opponent…</div>
+      <div class="ttt-board" id="ttt-board"></div>
+      <div class="ttt-actions">
+        <button class="game-btn" data-action="ttt-restart">Restart</button>
+        <button class="game-btn" data-action="ttt-leave">Leave Room</button>
+      </div>
+      <div class="ttt-room-info">Room: <span id="ttt-room-display"></span></div>
+      <button class="share-btn" data-action="ttt-share" id="ttt-share-btn">🔗 Copy invite link</button>
+    </div>
+  </div>
+  <div class="leaderboard">
+    <div class="lb-title">🏆 Win / Loss Record</div>
+    <div id="ttt-lb"><div class="lb-empty">Loading…</div></div>
+  </div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" data-action="close-auth">✕</button>
+    <h2>Play ShrutiGames</h2>
+    <p class="sub">Save your scores and climb the leaderboard.</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-reg" data-authtab="register">Register</button>
+      <button class="modal-tab" id="tab-log" data-authtab="login">Sign In</button>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="auth-username" placeholder="2–20 chars, letters/numbers/_/-"
+        maxlength="20" autocomplete="username">
+      <div class="form-error" id="auth-error"></div>
+    </div>
+    <div class="turnstile-wrap">
+      <div id="ts-widget"></div>
+    </div>
+    <button class="btn-primary" id="btn-submit-auth" data-action="submit-auth">Create Account</button>
+    <div class="divider">or</div>
+    <button class="btn-guest" data-action="play-guest">Continue as Guest</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script data-cfasync="false">
+const API = 'https://shrutigames.shruti.workers.dev';
+const TS_SITEKEY = '0x4AAAAAACm-yZ0a2o3tLTDN';
+
+// ── Session ──────────────────────────────────────────────────────────────
+let user = { username: null, token: null, guest: false };
+let authMode = 'register';
+let tsId = null;
+
+function saveSession(username, token, guest) {
+  user = { username, token, guest };
+  localStorage.setItem('sg_session', JSON.stringify(user));
+  renderUser();
+}
+function loadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sg_session') || 'null');
+    if (s && s.username) { user = s; renderUser(); }
+  } catch {}
+}
+function logout() {
+  user = { username: null, token: null, guest: false };
+  localStorage.removeItem('sg_session');
+  renderUser();
+  toast('Signed out');
+}
+function renderUser() {
+  const el = document.getElementById('user-area');
+  if (!user.username) {
+    el.innerHTML = '<button id="btn-auth" data-action="open-auth">Sign In / Register</button>';
+    return;
+  }
+  el.innerHTML =
+    '<div class="avatar">' + user.username[0].toUpperCase() + '</div>' +
+    '<span class="username-display">' + esc(user.username) + '</span>' +
+    (user.guest ? '<span class="guest-badge">Guest</span>' : '') +
+    '<button id="btn-logout" data-action="logout">Sign out</button>';
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────
+let toastT;
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(toastT);
+  toastT = setTimeout(function() { el.className = ''; }, 2800);
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('panel-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'snake') loadSnakeLB();
+  if (name === 'memory') { loadMemLB(); startMemory(); }
+  if (name === 'ttt') loadTTTLB();
+}
+
+// ── Auth modal ────────────────────────────────────────────────────────────
+function openAuth() {
+  document.getElementById('auth-modal').classList.add('open');
+  if (tsId === null && window.turnstile) {
+    tsId = turnstile.render('#ts-widget', { sitekey: TS_SITEKEY, theme: 'dark' });
+  }
+}
+function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('tab-reg').classList.toggle('active', mode === 'register');
+  document.getElementById('tab-log').classList.toggle('active', mode === 'login');
+  document.getElementById('btn-submit-auth').textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+  clearAuthError();
+}
+function clearAuthError() {
+  var e = document.getElementById('auth-error');
+  e.style.display = 'none'; e.textContent = '';
+}
+function showAuthError(msg) {
+  var e = document.getElementById('auth-error');
+  e.textContent = msg; e.style.display = 'block';
+}
+
+async function submitAuth() {
+  var username = document.getElementById('auth-username').value.trim();
+  if (!username) { showAuthError('Enter a username'); return; }
+  var tsToken = window.turnstile ? turnstile.getResponse(tsId) : null;
+  if (!tsToken) { showAuthError('Complete the security check first'); return; }
+
+  var btn = document.getElementById('btn-submit-auth');
+  btn.disabled = true;
+  btn.textContent = authMode === 'register' ? 'Creating…' : 'Signing in…';
+
+  try {
+    var res = await fetch(API + '/api/auth/' + authMode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, turnstile_token: tsToken }),
+    });
+    var data = await res.json();
+    if (!res.ok) {
+      showAuthError(data.error || 'Something went wrong');
+      if (window.turnstile) turnstile.reset(tsId);
+    } else {
+      saveSession(data.username, data.token, false);
+      closeAuth();
+      toast('Welcome, ' + data.username + '!', 'success');
+      loadSnakeLB(); loadMemLB(); loadTTTLB();
+    }
+  } catch(err) {
+    showAuthError('Network error — try again');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
+  }
+}
+
+function playAsGuest() {
+  var adj  = ['Swift','Bold','Neon','Pixel','Turbo','Cyber','Hyper','Ninja'];
+  var noun = ['Fox','Hawk','Wolf','Panda','Tiger','Lynx','Bear','Eagle'];
+  var name = adj[Math.floor(Math.random()*adj.length)] +
+             noun[Math.floor(Math.random()*noun.length)] +
+             Math.floor(10 + Math.random()*90);
+  saveSession(name, null, true);
+  closeAuth();
+  toast('Playing as ' + name, 'success');
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// SNAKE
+// ════════════════════════════════════════════════════════════════════════
+var GRID = 20;
+var sState = null, sLoop = null;
+var sBest = parseInt(localStorage.getItem('snake_best') || '0');
+document.getElementById('snake-best').textContent = sBest;
+
+function startSnake() {
+  document.getElementById('snake-overlay').style.display = 'none';
+  var canvas = document.getElementById('snake-canvas');
+  var size = Math.min(canvas.parentElement.clientWidth, 420);
+  canvas.width = size; canvas.height = size;
+  sState = {
+    snake: [{x:10,y:10},{x:9,y:10},{x:8,y:10}],
+    dir: {x:1,y:0}, nextDir: null,
+    food: randFood([{x:10,y:10},{x:9,y:10},{x:8,y:10}]),
+    score: 0,
+  };
+  document.getElementById('snake-score').textContent = '0';
+  if (sLoop) clearInterval(sLoop);
+  sLoop = setInterval(tickSnake, 115);
+}
+
+function randFood(exclude) {
+  var f;
+  do { f = { x: Math.floor(Math.random()*GRID), y: Math.floor(Math.random()*GRID) }; }
+  while (exclude.some(function(s) { return s.x === f.x && s.y === f.y; }));
+  return f;
+}
+
+function snakeDir(d) {
+  if (!sState) return;
+  var map = {UP:{x:0,y:-1},DOWN:{x:0,y:1},LEFT:{x:-1,y:0},RIGHT:{x:1,y:0}};
+  var nd = map[d];
+  if (!nd) return;
+  if (nd.x === -sState.dir.x && nd.y === -sState.dir.y) return;
+  sState.nextDir = nd;
+}
+
+function tickSnake() {
+  if (!sState) return;
+  if (sState.nextDir) { sState.dir = sState.nextDir; sState.nextDir = null; }
+  var head = { x: sState.snake[0].x + sState.dir.x, y: sState.snake[0].y + sState.dir.y };
+  if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID ||
+      sState.snake.some(function(s) { return s.x === head.x && s.y === head.y; })) {
+    endSnake(); return;
+  }
+  sState.snake.unshift(head);
+  if (head.x === sState.food.x && head.y === sState.food.y) {
+    sState.score++;
+    document.getElementById('snake-score').textContent = sState.score;
+    sState.food = randFood(sState.snake);
+  } else {
+    sState.snake.pop();
+  }
+  drawSnake();
+}
+
+function drawSnake() {
+  var canvas = document.getElementById('snake-canvas');
+  var ctx = canvas.getContext('2d');
+  var cw = canvas.width / GRID;
+  ctx.fillStyle = '#1a1a24';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Grid lines
+  ctx.strokeStyle = '#22222e'; ctx.lineWidth = 0.5;
+  for (var i = 0; i <= GRID; i++) {
+    ctx.beginPath(); ctx.moveTo(i*cw,0); ctx.lineTo(i*cw,canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*cw); ctx.lineTo(canvas.width,i*cw); ctx.stroke();
+  }
+  // Food
+  ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10;
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.arc(sState.food.x*cw + cw/2, sState.food.y*cw + cw/2, cw*0.38, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // Snake
+  sState.snake.forEach(function(seg, i) {
+    var t = i / sState.snake.length;
+    ctx.fillStyle = i === 0 ? '#22c55e' : 'rgba(34,197,94,' + (1 - t * 0.55) + ')';
+    roundRect(ctx, seg.x*cw+1.5, seg.y*cw+1.5, cw-3, cw-3, cw*0.28);
+    ctx.fill();
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+
+async function endSnake() {
+  clearInterval(sLoop); sLoop = null;
+  var score = sState.score;
+  if (score > sBest) {
+    sBest = score; localStorage.setItem('snake_best', sBest);
+    document.getElementById('snake-best').textContent = sBest;
+  }
+  try {
+    await fetch(API + '/api/leaderboard/snake', {
+      method: 'POST',
+      headers: Object.assign({'Content-Type':'application/json'},
+        user.token ? {'Authorization':'Bearer '+user.token} : {}),
+      body: JSON.stringify({ score: score, guest_username: user.guest ? user.username : undefined }),
+    });
+    loadSnakeLB();
+  } catch(e) {}
+  document.getElementById('snake-ol-title').textContent = 'Game Over — ' + score + ' pts';
+  document.getElementById('snake-ol-msg').textContent = 'Personal best: ' + sBest + ' pts';
+  document.querySelector('#snake-overlay button').textContent = 'Play Again';
+  document.getElementById('snake-overlay').style.display = 'flex';
+}
+
+async function loadSnakeLB() {
+  try {
+    var res = await fetch(API + '/api/leaderboard/snake');
+    var data = await res.json();
+    var el = document.getElementById('snake-lb');
+    if (!data.leaderboard || !data.leaderboard.length) {
+      el.innerHTML = '<div class="lb-empty">No scores yet — be first!</div>'; return;
+    }
+    el.innerHTML = data.leaderboard.map(function(r,i) {
+      return '<div class="lb-row"><div class="lb-rank ' + (['gold','silver','bronze'][i]||'') + '">' + (i+1) +
+        '</div><div class="lb-name">' + esc(r.username) + '</div>' +
+        '<div class="lb-val">' + r.best_score + '</div>' +
+        '<div class="lb-sub">' + r.games_played + 'g</div></div>';
+    }).join('');
+  } catch(e) { document.getElementById('snake-lb').innerHTML = '<div class="lb-empty">Could not load.</div>'; }
+}
+
+// Swipe on canvas only (no keyboard)
+var tx, ty;
+var cv = document.getElementById('snake-canvas');
+cv.addEventListener('touchstart', function(e) {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY; e.preventDefault();
+}, {passive:false});
+cv.addEventListener('touchend', function(e) {
+  var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > Math.abs(dy)) snakeDir(dx > 0 ? 'RIGHT' : 'LEFT');
+  else snakeDir(dy > 0 ? 'DOWN' : 'UP');
+  e.preventDefault();
+}, {passive:false});
+
+// ════════════════════════════════════════════════════════════════════════
+// MEMORY
+// ════════════════════════════════════════════════════════════════════════
+var EMOJIS = ['🎮','🚀','🌈','🦄','🔥','🏆','💎','🎸'];
+var memCards = [], memFlipped = [], memMatched = 0;
+var memMoves = 0, memSecs = 0, memTimer = null, memLocked = false;
+
+function startMemory() {
+  memMatched = 0; memMoves = 0; memSecs = 0; memLocked = false;
+  clearInterval(memTimer);
+  document.getElementById('mem-moves').textContent = '0';
+  document.getElementById('mem-pairs').textContent = '0/8';
+  document.getElementById('mem-time').textContent = '0s';
+
+  var deck = EMOJIS.concat(EMOJIS).sort(function() { return Math.random() - 0.5; });
+  memCards = deck.map(function(emoji, i) { return { id:i, emoji:emoji, flipped:false, matched:false }; });
+  memFlipped = [];
+
+  document.getElementById('memory-grid').innerHTML = memCards.map(function(c,i) {
+    return '<div class="mem-card" id="mc-'+i+'" data-card="'+i+'">' +
+      '<div class="mem-card-inner">' +
+      '<div class="mem-back">?</div>' +
+      '<div class="mem-front">' + c.emoji + '</div>' +
+      '</div></div>';
+  }).join('');
+
+  memTimer = setInterval(function() {
+    memSecs++;
+    document.getElementById('mem-time').textContent = memSecs + 's';
+  }, 1000);
+}
+
+function flipCard(i) {
+  if (memLocked || memCards[i].flipped || memCards[i].matched) return;
+  if (memFlipped.length >= 2) return;
+  memCards[i].flipped = true;
+  document.getElementById('mc-'+i).classList.add('flipped');
+  memFlipped.push(i);
+
+  if (memFlipped.length === 2) {
+    memMoves++;
+    document.getElementById('mem-moves').textContent = memMoves;
+    memLocked = true;
+    var a = memFlipped[0], b = memFlipped[1];
+    if (memCards[a].emoji === memCards[b].emoji) {
+      memCards[a].matched = memCards[b].matched = true;
+      document.getElementById('mc-'+a).classList.add('matched');
+      document.getElementById('mc-'+b).classList.add('matched');
+      memMatched++;
+      document.getElementById('mem-pairs').textContent = memMatched + '/8';
+      memFlipped = []; memLocked = false;
+      if (memMatched === 8) memWin();
+    } else {
+      setTimeout(function() {
+        memCards[a].flipped = memCards[b].flipped = false;
+        document.getElementById('mc-'+a).classList.remove('flipped');
+        document.getElementById('mc-'+b).classList.remove('flipped');
+        memFlipped = []; memLocked = false;
+      }, 950);
+    }
+  }
+}
+
+async function memWin() {
+  clearInterval(memTimer);
+  toast('Completed in ' + memMoves + ' moves, ' + memSecs + 's!', 'success');
+  try {
+    await fetch(API + '/api/leaderboard/memory', {
+      method: 'POST',
+      headers: Object.assign({'Content-Type':'application/json'},
+        user.token ? {'Authorization':'Bearer '+user.token} : {}),
+      body: JSON.stringify({ moves:memMoves, time_secs:memSecs, pairs:8,
+        guest_username: user.guest ? user.username : undefined }),
+    });
+    loadMemLB();
+  } catch(e) {}
+}
+
+async function loadMemLB() {
+  try {
+    var res = await fetch(API + '/api/leaderboard/memory');
+    var data = await res.json();
+    var el = document.getElementById('memory-lb');
+    if (!data.leaderboard || !data.leaderboard.length) {
+      el.innerHTML = '<div class="lb-empty">No scores yet — be first!</div>'; return;
+    }
+    el.innerHTML = data.leaderboard.map(function(r,i) {
+      return '<div class="lb-row"><div class="lb-rank ' + (['gold','silver','bronze'][i]||'') + '">' + (i+1) +
+        '</div><div class="lb-name">' + esc(r.username) + '</div>' +
+        '<div class="lb-val">' + r.best_moves + ' moves</div>' +
+        '<div class="lb-sub">' + r.best_time + 's &middot; ' + r.games_played + 'g</div></div>';
+    }).join('');
+  } catch(e) { document.getElementById('memory-lb').innerHTML = '<div class="lb-empty">Could not load.</div>'; }
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// TIC-TAC-TOE
+// ════════════════════════════════════════════════════════════════════════
+var tttWS = null, tttSym = null, tttBoard = Array(9).fill(null), tttOver = false;
+
+function randomRoom() {
+  return 'room' + Math.floor(1000 + Math.random() * 9000);
+}
+
+function joinTTT(room) {
+  room = room || document.getElementById('ttt-room-input').value.trim() || randomRoom();
+  var uname = user.username || 'Guest';
+  var wsBase = API.replace('https://', 'wss://').replace('http://', 'ws://');
+  var wsUrl = wsBase + '/api/ttt/ws?room=' + encodeURIComponent(room) + '&username=' + encodeURIComponent(uname);
+  if (tttWS) { try { tttWS.close(); } catch(e) {} tttWS = null; }
+  tttWS = new WebSocket(wsUrl);
+  tttWS.onopen = function() {
+    document.getElementById('ttt-setup').style.display = 'none';
+    document.getElementById('ttt-game').style.display = 'block';
+    document.getElementById('ttt-room-display').textContent = room;
+    renderTTTBoard(Array(9).fill(null));
+    document.getElementById('ttt-status').textContent = 'Waiting for opponent…';
+    // Reflect room in URL so address bar is also shareable
+    var url = new URL(window.location.href);
+    url.searchParams.set('room', room);
+    history.replaceState(null, '', url.toString());
+  };
+  tttWS.onmessage = function(e) { handleTTT(JSON.parse(e.data)); };
+  tttWS.onclose = function() { toast('Disconnected from room'); };
+  tttWS.onerror = function() { toast('Connection error', 'error'); };
+}
+
+function leaveTTT() {
+  if (tttWS) { try { tttWS.close(); } catch(e) {} tttWS = null; }
+  document.getElementById('ttt-setup').style.display = 'block';
+  document.getElementById('ttt-game').style.display = 'none';
+  tttBoard = Array(9).fill(null); tttSym = null; tttOver = false;
+  // Clear ?room= param from URL without reload
+  var url = new URL(window.location.href);
+  url.searchParams.delete('room');
+  history.replaceState(null, '', url.toString());
+}
+
+function tttShareLink() {
+  var room = document.getElementById('ttt-room-display').textContent;
+  if (!room) return;
+  var url = new URL(window.location.href);
+  url.searchParams.set('room', room);
+  var link = url.toString();
+  navigator.clipboard.writeText(link).then(function() {
+    var btn = document.getElementById('ttt-share-btn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '🔗 Copy invite link';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(function() {
+    // Fallback for browsers without clipboard API
+    prompt('Share this link:', link);
+  });
+}
+
+function handleTTT(msg) {
+  switch (msg.type) {
+    case 'init':
+      tttSym = msg.symbol; tttBoard = msg.board; tttOver = msg.gameOver;
+      setTTTPlayers(msg.players); renderTTTBoard(msg.board);
+      setTTTStatus(!msg.players.X || !msg.players.O ? 'Waiting for opponent…' :
+        msg.currentTurn === tttSym ? 'Your turn!' : "Opponent's turn");
+      setTTTActive(msg.currentTurn); break;
+    case 'spectator':
+      tttSym = null; setTTTPlayers(msg.players); renderTTTBoard(msg.board);
+      setTTTStatus('Spectating…'); break;
+    case 'player_joined':
+      setTTTPlayers(msg.players);
+      setTTTStatus(msg.players.X && msg.players.O ?
+        '<span class="hi">X</span> goes first' : 'Waiting for opponent…'); break;
+    case 'player_left':
+      setTTTPlayers(msg.players); setTTTStatus(esc(msg.username) + ' left the room'); break;
+    case 'update':
+      tttBoard = msg.board; tttOver = false; renderTTTBoard(msg.board);
+      setTTTStatus(msg.currentTurn === tttSym ? 'Your turn!' : "Opponent's turn");
+      setTTTActive(msg.currentTurn); break;
+    case 'game_over':
+      tttBoard = msg.board; tttOver = true; renderTTTBoard(msg.board, msg.winLine);
+      setTTTStatus(msg.winner === tttSym ?
+        '🎉 <span class="hi">You win!</span>' : esc(msg.winnerName) + ' wins!');
+      if (tttSym && msg.winner) recordTTT(msg.winner, msg.players); break;
+    case 'draw':
+      tttBoard = msg.board; tttOver = true; renderTTTBoard(msg.board);
+      setTTTStatus("It's a draw!"); break;
+    case 'restart':
+      tttBoard = msg.board; tttOver = false; renderTTTBoard(msg.board);
+      setTTTStatus('<span class="hi">X</span> goes first'); setTTTActive('X'); break;
+    case 'error':
+      toast(msg.message, 'error'); break;
+  }
+}
+
+function renderTTTBoard(board, winLine) {
+  document.getElementById('ttt-board').innerHTML = board.map(function(cell, i) {
+    var cls = cell ? cell.toLowerCase() + ' taken' : '';
+    var win = winLine && winLine.indexOf(i) > -1 ? ' win-cell' : '';
+    return '<div class="ttt-cell ' + cls + win + '" data-cell="' + i + '">' +
+      (cell === 'X' ? '✕' : cell === 'O' ? '○' : '') + '</div>';
+  }).join('');
+}
+
+function tttMove(i) {
+  if (!tttWS || tttOver || !tttSym || tttBoard[i]) return;
+  tttWS.send(JSON.stringify({ type: 'move', index: i }));
+}
+function tttRestart() { if (tttWS) tttWS.send(JSON.stringify({ type: 'restart' })); }
+function setTTTStatus(html) { document.getElementById('ttt-status').innerHTML = html; }
+function setTTTPlayers(p) {
+  document.getElementById('ttt-name-x').textContent = p.X || '—';
+  document.getElementById('ttt-name-o').textContent = p.O || '—';
+}
+function setTTTActive(turn) {
+  document.getElementById('ttt-px').classList.toggle('my-turn', turn === 'X');
+  document.getElementById('ttt-po').classList.toggle('my-turn', turn === 'O');
+}
+
+async function recordTTT(winSym, players) {
+  var winner = winSym === 'X' ? players.X : players.O;
+  var loser  = winSym === 'X' ? players.O : players.X;
+  if (!winner || !loser) return;
+  try {
+    await fetch(API + '/api/ttt/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ winner: winner, loser: loser }),
+    });
+    loadTTTLB();
+  } catch(e) {}
+}
+
+async function loadTTTLB() {
+  try {
+    var res = await fetch(API + '/api/leaderboard/ttt');
+    var data = await res.json();
+    var el = document.getElementById('ttt-lb');
+    if (!data.leaderboard || !data.leaderboard.length) {
+      el.innerHTML = '<div class="lb-empty">No games yet.</div>'; return;
+    }
+    el.innerHTML = data.leaderboard.map(function(r,i) {
+      return '<div class="lb-row"><div class="lb-rank ' + (['gold','silver','bronze'][i]||'') + '">' + (i+1) +
+        '</div><div class="lb-name">' + esc(r.username) + '</div>' +
+        '<div class="lb-val">' + r.wins + 'W</div>' +
+        '<div class="lb-sub">' + r.losses + 'L</div></div>';
+    }).join('');
+  } catch(e) { document.getElementById('ttt-lb').innerHTML = '<div class="lb-empty">Could not load.</div>'; }
+}
+
+// ── Utils ────────────────────────────────────────────────────────────────
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Event delegation (replaces all inline onclick — immune to Rocket Loader) ──
+document.addEventListener('click', function(e) {
+  var t = e.target;
+
+  // Tab buttons
+  var tabBtn = t.closest('[data-tab]');
+  if (tabBtn && tabBtn.classList.contains('tab-btn')) {
+    showTab(tabBtn.dataset.tab, tabBtn);
+    return;
+  }
+
+  // Game cards on home
+  var card = t.closest('[data-goto]');
+  if (card) {
+    var dest = card.dataset.goto;
+    showTab(dest, document.querySelector('[data-tab=' + dest + ']'));
+    return;
+  }
+
+  // data-action dispatch
+  var action = t.closest('[data-action]');
+  if (action) {
+    switch (action.dataset.action) {
+      case 'goto-home':   showTab('home', document.querySelector('[data-tab=home]')); break;
+      case 'open-auth':   openAuth();    break;
+      case 'close-auth':  closeAuth();   break;
+      case 'play-guest':  playAsGuest(); break;
+      case 'submit-auth': submitAuth();  break;
+      case 'logout':      logout();      break;
+      case 'start-snake': startSnake();  break;
+      case 'start-memory':startMemory(); break;
+      case 'join-ttt':    joinTTT();     break;
+      case 'quick-match': joinTTT(randomRoom()); break;
+      case 'ttt-restart': tttRestart();   break;
+      case 'ttt-leave':   leaveTTT();    break;
+      case 'ttt-share':   tttShareLink(); break;
+    }
+    return;
+  }
+
+  // Auth modal tabs
+  var authTab = t.closest('[data-authtab]');
+  if (authTab) { switchAuthTab(authTab.dataset.authtab); return; }
+
+  // Memory cards
+  var memCard = t.closest('[data-card]');
+  if (memCard) { flipCard(parseInt(memCard.dataset.card, 10)); return; }
+
+  // TTT cells
+  var tttCell = t.closest('[data-cell]');
+  if (tttCell) { tttMove(parseInt(tttCell.dataset.cell, 10)); return; }
+});
+
+// Username input: clear error on input
+document.getElementById('auth-username').addEventListener('input', clearAuthError);
+
+// D-pad: mousedown + touchstart
+document.addEventListener('mousedown', function(e) {
+  var btn = e.target.closest('[data-dir]');
+  if (btn) snakeDir(btn.dataset.dir);
+});
+document.addEventListener('touchstart', function(e) {
+  var btn = e.target.closest('[data-dir]');
+  if (btn) { e.preventDefault(); snakeDir(btn.dataset.dir); }
+}, { passive: false });
+
+// Arrow keys for snake ��� only when auth modal is closed and no input is focused
+document.addEventListener('keydown', function(e) {
+  var modal = document.getElementById('auth-modal');
+  if (modal && modal.classList.contains('open')) return;
+  if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+  var map = { ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT' };
+  if (map[e.key]) { e.preventDefault(); snakeDir(map[e.key]); }
+});
+
+// ── Init ─────────────────────────────────────────────────────────────────
+loadSession();
+loadSnakeLB();
+loadMemLB();
+loadTTTLB();
+
+// Auto-join TTT room from ?room= URL param (shareable invite link)
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var roomParam = params.get('room');
+  if (roomParam) {
+    var tttTab = document.querySelector('[data-tab=ttt]');
+    showTab('ttt', tttTab);
+    document.getElementById('ttt-room-input').value = roomParam;
+    // Give WebSocket a moment after tab switch then auto-join
+    setTimeout(function() { joinTTT(roomParam); }, 200);
+  }
+})();
+</script>
+</body>
+</html>
